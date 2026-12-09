@@ -1,4 +1,6 @@
+NoteTasker/NoteTasker.exe
 NoteTasker/NoteTasker.Tests.exe
 NoteTasker-PWA/node_modules/
+dist-release/
+Windows/*.zip
 *.log
-
