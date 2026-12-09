@@ -2,7 +2,7 @@
 chcp 65001 >nul
 title Cap nhat NoteTasker tu GitHub
 set "BAT_DIR=%~dp0"
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$c = Get-Content -LiteralPath '%~f0' -Raw; $i = $c.IndexOf('#PS1_START'); Invoke-Expression $c.Substring($i)"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$c = Get-Content -LiteralPath '%~f0' -Raw; $i = $c.LastIndexOf('#PS1_START'); Invoke-Expression $c.Substring($i)"
 echo.
 pause
 exit /b
