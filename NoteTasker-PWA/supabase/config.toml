@@ -1,0 +1,4 @@
+[functions.notetasker-push]
+# Each browser request is verified against Supabase Auth inside the handler.
+# Cron requests use a separate random secret; publishable keys cannot run cron.
+verify_jwt = false

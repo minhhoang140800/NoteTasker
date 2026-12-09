@@ -1,0 +1,222 @@
+﻿NOTETASKER 3.0.0 - WINDOWS (đọc mục này trước; phần cũ bên dưới nếu khác thì theo mục này)
+
+CẬP NHẬT
+- Bản 2.6.x tự tải và cài 3.0.0 khi thoát app (Cài đặt > Cập nhật). Dữ liệu ở thư mục data cạnh EXE được giữ và sao lưu.
+- Nên cập nhật mọi PC và iPhone (mở lại PWA) lên 3.0.0. Bản 2.6.x vẫn đồng bộ được với 3.0.0.
+- Thư mục .updates giờ tự dọn: chỉ giữ 2 exe cũ gần nhất và 3 bản sao lưu data gần nhất.
+- Nếu một lần cập nhật không cài được, lần mở app sau sẽ báo ở khay hệ thống.
+
+NHẬP NHANH
+- Tab Task: luôn tạo task. Không ghi ngày giờ thì dùng giờ mặc định (Cài đặt > Chung), đã qua thì sang ngày mai.
+- Dòng xem trước dưới ô nhập cho biết Enter sẽ tạo gì, ví dụ "→ Task · T6 - 21/11, 15h00 · Mỗi tuần".
+- Nhận diện chặt hơn: giờ phải viết liền "9h", "9h30", "9:30", "9 giờ 30", "8pm".
+  "Mua 2 hộp sữa", "nghe nhạc", "nâng cấp RAM", "1/2 kg" không còn bị hiểu là giờ, lời nhắc, rằm hay ngày.
+  "rằm" cần có dấu (hoặc "ram thang"); "nhắc"/"nhac" vẫn được hiểu là lời nhắc.
+- Ghi nhanh toàn cục: Ctrl+Alt+N (đổi trong Cài đặt). Trong app: Ctrl+N.
+
+SỬA NỘI DUNG
+- Enter trong nội dung note/task là xuống dòng; Ctrl+Enter để xong. Enter ở ô tiêu đề và ô thêm task vẫn là xong.
+- Sửa tiêu đề hay nội dung task KHÔNG đổi ngày giờ/lặp nữa. Muốn đổi lịch: bấm vào dòng ngày giờ.
+- Xoá hết chữ trong note khi đang gõ không còn làm mất note. Note chỉ bị xoá khi cả tiêu đề và nội dung trống
+  và bạn rời khỏi note; ngay sau đó có thanh Hoàn tác.
+- Kéo file ảnh (PNG/JPG/BMP/GIF) thả vào note để đính kèm.
+
+XOÁ VÀ HOÀN TÁC
+- Xoá không hỏi lại. Thanh "Đã xoá N mục · Hoàn tác" hiện khoảng 10 giây ở đáy cửa sổ; Ctrl+Z vẫn khôi phục trong 5 phút.
+
+DANH SÁCH VÀ BÀN PHÍM
+- ↑/↓, Home/End: chọn mục; Shift+↑/↓: chọn nhiều; Enter hoặc F2: sửa; Ctrl+Enter: hoàn thành task; Space: tick;
+  Delete: xoá mục đang chọn; Ctrl+A: chọn tất cả; Ctrl+F: tìm kiếm.
+- Chuột phải nhiều mục: Hoàn thành, Đổi ngày, Chuyển Group, Ghim, Xoá. Chuột phải một note: thêm "Mở cửa sổ nổi".
+- Tìm kiếm: bấm dòng "N kết quả · Tất cả ▾" để lọc Chỉ Note / Chỉ Task chưa xong / Đã hoàn thành.
+
+NHẮC VIỆC
+- Task lặp quên tick vẫn được nhắc ở mỗi lần lặp tiếp theo (trước đây chỉ nhắc một lần rồi im).
+- Nhiều task đến giờ cùng lúc được xếp hàng trong một popup ("+2 việc nữa"); không task nào phải chờ.
+- Popup có Hoàn thành, Hoãn ▾ (10 phút, 1 giờ, ngày mai giờ mặc định) và Mở (mở đúng task trong app).
+- Bỏ tick một lần đã hoàn thành của task lặp sẽ hoàn tác lần đó, không sinh task trùng.
+
+ĐỒNG BỘ
+- Một mục lỗi (ảnh bị thiếu trên máy, nội dung trên 1 MB) không còn chặn cả hàng đợi; trạng thái ghi
+  "N mục chưa gửi được", các thay đổi khác vẫn được gửi.
+- Bản giữ lại khi xung đột của task vẫn là task (trước đây bị đổi thành note và mất nhắc).
+
+KHAY HỆ THỐNG
+- Nhấp một lần vào biểu tượng để mở app. Lần đầu đóng cửa sổ, app báo vẫn chạy ở khay.
+
+LOG
+- Không còn ghi "sync.ok" mỗi 10 giây; log chỉ ghi khi có thay đổi hoặc lỗi, nên lỗi thật không bị đẩy mất.
+
+KIỂM THỬ (cho người build)
+- build.ps1 tạo NoteTasker.exe (bản phát hành, không chứa test) và NoteTasker.Tests.exe.
+- Chạy: NoteTasker.Tests.exe --self-test "%TEMP%
+otetasker-tests.txt"
+
+==================================================================================
+
+CẬP NHẬT 2.1.0 — CHUYỂN MÁY CHỦ SINGAPORE
+
+1. Thoát NoteTasker cũ hoàn toàn (cả biểu tượng dưới khay hệ thống).
+2. Chép NoteTasker.exe mới đè lên exe trong thư mục đang dùng.
+3. GIỮ NGUYÊN thư mục data. Không chuyển riêng exe sang thư mục trống.
+4. Mở app, vào Cài đặt → Đồng bộ, đăng nhập cùng email cũ.
+5. App tạo bản sao trong data/server-migration-backups rồi giữ toàn bộ note/task,
+   đặt lại mốc đồng bộ và gửi lại nội dung cùng ảnh lên Supabase Singapore.
+6. Chờ “Đã đồng bộ”, rồi đăng nhập cùng email trên iPhone để nhận dữ liệu.
+
+Không tự chuyển sang tài khoản email khác. Dự án Supabase cũ đã bị xóa nên
+không thể phục hồi nội dung chỉ tồn tại trên máy chủ cũ. Dữ liệu còn trên máy
+được giữ lại. Windows vẫn nhắc việc khi tiến trình chạy dưới khay hệ thống.
+PWA chưa có thông báo nền khi đóng app; bộ gửi Web Push chưa được thiết lập.
+
+﻿NOTETASKER 2.1.0 — WINDOWS
+
+CẬP NHẬT VÀ GIỮ DỮ LIỆU
+1. Chuột phải icon NoteTasker ở khay hệ thống > Thoát.
+2. Sao lưu thư mục data. Copy NoteTasker.exe mới đè lên file cũ.
+3. Giữ nguyên data cạnh EXE rồi mở lại. Không chạy bản cũ cùng lúc.
+Gói app chỉ có EXE và hướng dẫn này. Cần .NET Framework 4.8+, Windows 10/11.
+Không có trình duyệt nhúng, DLL tải thêm hay bộ cài. Đặt app ở thư mục có quyền ghi.
+
+ĐỒNG BỘ: CHỈ ĐĂNG NHẬP
+Dự án của bạn đã cấu hình sẵn; SQL 1.4 đã chạy thì không cần chạy lại.
+1. Bánh răng góc dưới trái > Đồng bộ > nhập email và mật khẩu tài khoản NoteTasker > Đăng nhập.
+2. Chưa có tài khoản: điền email/mật khẩu rồi bấm Tạo tài khoản. Nếu được yêu cầu,
+   xác nhận email rồi đăng nhập. Đây là tài khoản của app trong dự án Supabase,
+   không phải mật khẩu quản trị dashboard Supabase hay tài khoản Microsoft.
+3. Trên PC khác, dùng bản 2.1.0 và đăng nhập cùng tài khoản. Thế là xong.
+Không nhập URL, key, SQL hay chọn thư mục đồng bộ trong app.
+Ứng dụng nhớ phiên đăng nhập bằng cơ chế mã hóa của Windows, không lưu mật khẩu.
+Thay đổi được gửi sau khi lưu; máy khác tự kiểm tra khoảng 10 giây một lần.
+Khi mất mạng, vẫn dùng bình thường; thay đổi chờ gửi lại khi có mạng.
+Note, Task, ảnh, định dạng heading/bullet, ghim và trạng thái hoàn thành được đồng bộ.
+Cài đặt/phím tắt/vị trí cửa sổ là riêng từng PC. Sửa đồng thời có thể tạo bản xung đột
+để giữ cả hai nội dung. Không copy file sync.credentials sang máy khác.
+Muốn dùng tài khoản khác, dùng thư mục app riêng để tránh trộn dữ liệu.
+Bản này là Windows; ứng dụng iPhone sẽ được làm sau, chưa có trong gói này.
+
+NOTE VÀ TASK
+- Hai tab Note / Task ở trên. Tìm kiếm ở cột trái tìm cả Note, Task và mục đã hoàn thành.
+- Ô Thêm note và Thêm task có cùng kích thước, nền theo theme, bo góc nhẹ.
+- Tab Note: click Thêm note để viết ngay tại chỗ; Enter xuống dòng.
+  H1/H2 và • chỉ xuất hiện khi vùng viết được chọn. Ctrl+V vẫn dán được ảnh,
+  không có nút Ảnh hoặc nút Thêm note riêng.
+  Nội dung tự lưu sau khoảng 0,6 giây; bấm ra ngoài tự kết thúc note, trả về chiều cao mặc định
+  và ô nhập trống để viết note tiếp theo. Ctrl+Enter cũng kết thúc nhanh.
+  Bấm H1/H2/bullet bên trong vùng viết không kết thúc note đang nhập.
+- Note chỉ có Tất cả và Group trong cột trái; Lịch/Đã hoàn thành thuộc Task.
+  Bấm + cạnh Group để tạo nhóm. Chuột phải note > Chuyển Group để đổi nhóm.
+  Note tạo trong một Group sẽ thuộc nhóm đó. Tất cả hiển thị mọi nhóm.
+  Nhóm được mang theo note khi đồng bộ. Group trống mới tạo lưu riêng trên
+  PC cho tới khi có note thuộc nhóm được đồng bộ sang thiết bị khác.
+- Click note/task: cột phải hiện nội dung để sửa; không chọn thì cột phải trống.
+  Chi tiết gồm headline, thời gian, rồi nội dung. Riêng note có thể xóa tiêu đề
+  và để trống; preview dùng nội dung, không tự tạo tiêu đề Ghi chú.
+- Nhấp đúp note: mở cửa sổ note luôn nổi trên các ứng dụng khác.
+  Nhấp đúp lại đưa đúng cửa sổ đó lên, không tắt chế độ luôn nổi.
+  Đóng cửa sổ nổi để bỏ khỏi màn hình; note vẫn nằm trong danh sách.
+- Chuột phải Note/Task > Ghim hoặc Xóa. Ghim chỉ đưa mục lên đầu danh sách.
+- Cài đặt là icon bánh răng ở góc dưới trái. Tone trắng/lavender với điểm
+  nhấn tím–hồng; icon app đồng bộ tại cửa sổ, cột trái, khay và thông báo.
+- Task: nhập nội dung có ngày/giờ rồi Enter; checkbox hoàn thành có hiệu ứng mờ.
+  Task lặp tạo lần tiếp theo sau khi hoàn thành. Click ngày để đổi lịch.
+- Cài đặt có English và Tiếng Việt; phím tắt mặc định Ctrl+Alt+N mở ghi nhanh.
+- Popup nhắc có Hoàn thành / Nhắc sau 10p, dùng tiếng thông báo Windows.
+
+THAY ĐỔI 2.1.0
+- Sáu theme: Lilac Mist (mặc định), Sage Flow, Slate Ocean, Peach, Teal, Gray.
+  Bánh răng > Giao diện để chọn Sáng / Tối / Hệ thống. Đổi màu áp dụng ngay.
+  Chữ có độ tương phản cao; thẻ note/task và ô nhập có viền gradient mảnh.
+- Cài đặt nằm trong cửa sổ app; Quay lại trả về trang và mục đang chọn.
+  Đồng bộ và Nhập Sticky Notes cũng được mở ngay trong trang Cài đặt.
+- Chuông ngay trên bánh răng: lịch sử nhắc việc từ bản này trở đi.
+  × xóa một thông báo, Clear all xóa lịch sử; không xóa task hoặc lịch nhắc.
+  Lịch sử thông báo và giao diện lưu riêng từng PC.
+- Kéo hàng note rồi thả lên nửa trên/dưới hàng khác để đổi thứ tự.
+  Kéo trong cùng khối đã ghim/chưa ghim; các mục ghim luôn ở đầu.
+  Thứ tự được lưu và đồng bộ. Note mới hoặc vừa sửa vẫn được đưa lên đầu
+  khối tương ứng; sửa note sẽ bỏ thứ tự kéo cũ của riêng note đó.
+- Ctrl+click để chọn/bỏ chọn nhiều note/task; Shift+click để chọn một dải.
+  Ctrl+A khi danh sách đang nhận focus chọn mọi kết quả đang hiển thị.
+  Chuột phải để ghim/bỏ ghim hoặc xóa các mục đã chọn; Delete cũng xóa
+  các mục đang chọn sau bước xác nhận. Không chọn các mục bị lọc ẩn.
+- Trong vùng sửa chữ: một click đặt con trỏ, hai click chọn từ,
+  ba click chọn toàn bộ nội dung vùng đó. Trong DANH SÁCH, nhấp đúp
+  một note vẫn mở cửa sổ luôn nổi; thao tác này khác vùng sửa chữ bên phải.
+- Ô Thêm note/task cao mặc định khoảng 145px, cùng vị trí và chiều ngang.
+  Focus note chỉ hiện H1/H2/bullet; không tự tăng chiều cao vì nhận focus.
+  Chỉ tăng khi vượt ba dòng hiển thị, tính cả xuống dòng do hết chiều ngang.
+  Note tự lưu sau khoảng 0,6 giây; Task nhấn Enter để thêm,
+  Shift+Enter để xuống dòng. Không có nút Thêm note hoặc nút Ảnh.
+- Preview note dành ba dòng gồm tiêu đề/nội dung, tránh lặp dòng đầu.
+  Đã bỏ full preview khi rê chuột lên note nhập từ Sticky Notes.
+- Cột chi tiết hạ nhẹ, headline ở trên, thời gian bên dưới rồi tới nội dung.
+  Giờ của task lớn hơn; nội dung dài vẫn cuộn được trong vùng chữ.
+- Xóa riêng tiêu đề note giữ tiêu đề rỗng qua lưu/mở lại/đồng bộ.
+  Xóa hết nội dung và không còn ảnh sẽ xóa note sau khi tự lưu.
+- Hai tab chia đều chiều ngang danh sách. Icon đa kích thước sắc nét,
+  sidebar vẽ trực tiếp theo theme. Giao diện lịch và popup tiếp tục co giãn.
+- Tất cả PC nên dùng 2.1.0 để giữ các trường tiêu đề rỗng/thứ tự mới.
+  Không cần chạy thêm SQL cho dự án Supabase đã thiết lập.
+
+CẢI TIẾN GIAO DIỆN 1.7
+- Cửa sổ hỗ trợ khung nhỏ tới 760×500; danh sách và chi tiết tự co giãn.
+  Lịch dùng toàn bộ vùng nội dung để giữ đủ 7 cột. Chọn một task trên lịch
+  mở chi tiết ở tab Task; +N mở danh sách đầy đủ của ngày đó.
+- Tháng hiển thị MM/yyyy, căn giữa hai mũi tên. Lịch dùng 5 hoặc 6 hàng
+  tùy tháng; ngày âm nhỏ hơn, cùng hàng với số ngày dương.
+  Hàng sự kiện mảnh hơn. Khi ô quá hẹp, ưu tiên tên task; rê chuột xem giờ.
+- Task dài: chọn hàng để mở rộng nội dung; ngày chuyển xuống dưới khi hẹp.
+  Rê chuột lên hàng/sự kiện lịch để đọc đủ chữ. Cột phải dành nhiều chỗ hơn
+  cho nội dung, có thể cuộn trong vùng chữ nếu dài.
+- Tìm kiếm có biểu tượng tờ note và ô tick của Task để phân biệt hai loại.
+- Note mới/sửa gần nhất lên đầu, các note ghim vẫn đứng trước.
+  Dữ liệu cũ chưa có thời điểm sửa dùng ngày tạo làm mốc.
+- Ghim ở góc trên phải của chi tiết; hai nút chuyển loại/xóa căn giữa phía dưới.
+  Menu chuột phải, xác nhận xóa và popup lịch dùng cùng bộ màu.
+- Nếu xóa hết nội dung note và không còn ảnh, note đó được xóa sau khi tự lưu;
+  không tự tạo lại một note rỗng tên Ghi chú. Xóa cũng được gửi khi đồng bộ.
+  Note chỉ có ảnh vẫn được giữ. Tất cả các PC nên cập nhật cùng bản mới.
+
+VÍ DỤ LỊCH
+Đối soát T2 mỗi tuần 16h30
+Họp T3 đầu tiên của tháng 9h
+Họp ngày T2 thứ 3 của tháng 14h
+Tổng kết T6 cuối cùng mỗi tháng 17h
+Nhắc trước mùng 1 một ngày, 17h, mỗi tháng âm
+Nhắc trước rằm 1 ngày, lúc 17h, lặp mỗi tháng âm
+Về quê 14/11 âm lịch 8h30
+Nếu không ghi giờ, dùng giờ mặc định trong Cài đặt. Ngày âm dùng lịch Việt UTC+7.
+Lịch tháng hiển thị cả ngày dương và âm; cuộn chuột để đổi tháng.
+
+NHẬP STICKY NOTES
+1. Với Sticky Notes cũ, chờ tải đủ note/ảnh rồi đóng app Microsoft.
+2. NoteTasker > Bánh răng góc dưới trái > Nhập Sticky Notes > Chọn file.
+3. Chọn plum.sqlite ở thư mục thường dùng:
+   %LOCALAPPDATA%\Packages\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe\LocalState
+   Không chọn file -wal hoặc -shm. Nếu copy thủ công, đóng Sticky Notes trước.
+4. Xem trước, chọn note cần lấy và bấm Nhập note đã chọn; xem lại ở tab Note.
+App tạo bản sao nguồn và dữ liệu trước nhập trong data/import-backups,
+không sửa/xóa nguồn Microsoft. Nhập lại cùng ID bỏ qua mục trùng.
+Ảnh chỉ nhập được nếu tệp media nguồn còn đủ; kiểm tra số ảnh chưa tìm thấy.
+Nhập một lần, không đồng bộ hai chiều với Microsoft Sticky Notes.
+Cache Sticky Notes mới trong OneNote và PST chưa đọc trực tiếp được.
+Nếu Sticky Notes cũ không có dữ liệu đó, có thể dùng TXT UTF-8 (mỗi file một note),
+CSV UTF-8 (Title/Subject và Body/Text, hỗ trợ nội dung nhiều dòng có ngoặc kép),
+hoặc copy nội dung vào cửa sổ note mới và dán ảnh. Định dạng từ Sticky Notes nhập
+vào có thể không được giữ đầy đủ; chức năng heading/bullet áp dụng trong NoteTasker.
+
+KIỂM TRA KHI CẦN
+- Đăng nhập lỗi: kiểm tra mạng, tài khoản và xác nhận email. App hiển thị trạng thái
+  ở Bánh răng góc dưới trái > Đồng bộ. Chưa xóa data khi có thay đổi chưa gửi.
+- Sau khi đăng nhập, tạo note trên PC A; mở PC B cùng tài khoản và đợi khoảng
+  10 giây. Sửa heading, dán ảnh rồi đối chiếu; thử sửa offline và mở mạng lại.
+- Log: Bánh răng góc dưới trái > Mở log, hoặc data/app.log. Sao lưu cả data và data/images khi app đã thoát.
+- Dùng bản 2.1.0 trên mọi PC để giữ định dạng mới; bản cũ chỉ có phần chữ thuần.
+
+KIỂM TRA BẢN BUILD
+1.485 kiểm tra tự động: parser lịch, lưu dữ liệu, giao diện, định dạng, import,
+đồng bộ hai PC giả lập, mất mạng và xung đột. Chưa đăng nhập tài khoản thật
+trong môi trường build; kết nối tới dự án thật không truy cập được từ môi trường này.
+Đo 1.000 task: khoảng 42–44 MiB; có lớp HTTP/đồng bộ giả lập khoảng 49,8 MiB.
+Đây là phép đo tham khảo; RAM thực tế tăng theo dữ liệu, ảnh, Windows và số cửa sổ.

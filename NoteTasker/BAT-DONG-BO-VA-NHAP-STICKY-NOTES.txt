@@ -1,0 +1,182 @@
+﻿NOTETASKER 1.4.0 — BẬT ĐỒNG BỘ VÀ NHẬP STICKY NOTES
+==================================================
+
+Bản này có đồng bộ giữa các PC WINDOWS. Chưa có app iPhone/APK.
+Dữ liệu lưu trên máy trước; đồng bộ là tùy chọn, mặc định chưa bật.
+Không có tài khoản/dịch vụ nào được tạo sẵn hoặc kích hoạt thay bạn.
+
+A. CẬP NHẬT APP TRƯỚC
+--------------------
+1. Thoát NoteTasker từ icon khay hệ thống.
+2. Sao lưu toàn bộ thư mục data đang dùng.
+3. Giải nén gói mới. Copy EXE, hai hướng dẫn TXT và file SQL vào thư mục
+   app cũ; giữ nguyên data. Không chạy một thư mục app trống rồi nghĩ
+   các note cũ đã mất: mỗi thư mục app có data riêng.
+4. Mở NoteTasker.exe. Không cần cài thêm DLL hay trình duyệt nhúng.
+
+B. TẠO DỊCH VỤ ĐỒNG BỘ MỘT LẦN
+-------------------------------
+Dùng một dự án Supabase RIÊNG cho NoteTasker và cùng tài khoản trên các PC.
+Trang quản lý: https://supabase.com/dashboard
+
+1. Tạo tài khoản Supabase, đăng nhập dashboard > New project.
+   Chọn gói Free, đặt tên dự án, đặt mật khẩu database và chọn vùng gần
+   bạn, ví dụ Singapore nếu có. Đợi dự án tạo xong.
+   App không cần mật khẩu database này.
+
+2. Trong dự án, mở SQL Editor > New query.
+   Mở NoteTasker > Cài đặt > Đồng bộ > Copy SQL thiết lập.
+   Dán toàn bộ vào SQL Editor rồi Run.
+   Hoặc mở THIET-LAP-SUPABASE.sql đi kèm, copy toàn bộ nội dung.
+   Script tạo bảng riêng tư, cơ chế kiểm tra phiên bản và bucket ảnh riêng
+   tư tên notetasker. Chạy lại script không xóa các note đã lưu.
+   Nếu SQL Editor báo lỗi, chưa tiếp tục; lưu thông báo lỗi để kiểm tra.
+
+3. Trong Supabase mở Authentication > Users > Add user / Create new user.
+   Tạo một tài khoản bằng email của bạn và mật khẩu dùng cho NoteTasker.
+   Chọn Auto Confirm User nếu giao diện có lựa chọn này.
+   Tài khoản này thuộc Authentication của DỰ ÁN, dùng để đăng nhập app.
+   KHÔNG nhầm với tài khoản đăng nhập dashboard hoặc mật khẩu database.
+
+4. Tìm Project URL trong Connect hoặc Settings > API/Data API.
+   Ví dụ: https://abcdefgh.supabase.co
+   Vào API Keys, copy Publishable key (bắt đầu sb_publishable_).
+   Có thể dùng legacy anon/public key nếu dự án cung cấp.
+   KHÔNG copy secret key, service_role key hoặc mật khẩu database.
+   Không gửi mật khẩu/token cho người khác để nhờ thiết lập.
+
+5. Trên PC thứ nhất: NoteTasker > Cài đặt > Đồng bộ.
+   Điền Project URL, Publishable/anon key, email và mật khẩu ở bước 3.
+   Bấm Kết nối. Chờ hiện Đã đồng bộ; dữ liệu cũ trên máy sẽ được gửi lên.
+   Lần đầu nhiều note/ảnh có thể cần lâu hơn các lần sửa bình thường.
+
+6. Trên PC thứ hai/ba: mở bản 1.4.0, vào Đồng bộ, nhập CÙNG URL, key và
+   tài khoản ở bước 3 rồi Kết nối. Máy sẽ nhận dữ liệu từ dịch vụ.
+   Nếu máy này đã có note khác, app hợp nhất theo ID, không xóa danh sách
+   hiện có chỉ vì mới đăng nhập. Xung đột được giữ thành note riêng.
+   Không đặt các PC cùng ghi vào một thư mục data trên ổ chia sẻ.
+
+Bật xong, thông tin phiên đăng nhập được Windows mã hóa cho tài khoản
+Windows hiện tại trong data/sync.credentials. Mật khẩu không được lưu.
+Copy thư mục app sang PC/tài khoản Windows khác thì đăng nhập lại.
+Không dùng chung thư mục data này cho một tài khoản/dự án Supabase khác;
+app sẽ chặn để tránh trộn hoặc gửi nhầm dữ liệu. Muốn tài khoản khác,
+dùng một thư mục app riêng.
+
+C. KIỂM TRA ĐỒNG BỘ SAU KHI BẬT
+-------------------------------
+1. Trên PC A nhập: note: Thử đồng bộ 01
+2. Đợi PC B nhận, thường sau lần kiểm tra tiếp theo khoảng 10 giây khi
+   app đang chạy và mạng/dịch vụ bình thường. Có thể bấm Đồng bộ ngay.
+3. Sửa nội dung trên PC B; xác nhận PC A nhận đúng chữ.
+4. Thử một task rồi hoàn thành trên A, kiểm tra B cập nhật.
+5. Thử dán ảnh nhỏ, kiểm tra ảnh ở B.
+6. Tắt mạng B, sửa một note, đóng/mở lại app. Bật mạng B rồi Đồng bộ ngay.
+   Nội dung offline phải còn và được chuyển sang A.
+7. Chỉ sau khi kiểm tra đủ mới bỏ bản sao dự phòng hoặc ngừng Sticky Notes.
+
+Đây là bước nghiệm thu với dịch vụ thật của bạn. Bản phát hành đã chạy
+kiểm tra tự động và mô phỏng nhiều PC/HTTP; chưa được kết nối vào dự án
+Supabase của bạn, chưa kiểm chứng mạng thực tế giữa các PC của bạn.
+
+D. CÁCH ĐỒNG BỘ HOẠT ĐỘNG
+-------------------------
+- Gửi sau khoảng một giây kể từ khi lưu; máy nhận kiểm tra khoảng 10 giây.
+  Không dùng trình duyệt hoặc kết nối Realtime chạy nền nặng.
+- Đồng bộ Note, Task, nội dung, lịch, lặp, hoàn thành, ghim trong danh sách,
+  nhắc sau và ảnh đính kèm. Vị trí cửa sổ note nổi, phím tắt, ngôn ngữ và
+  giờ mặc định là cài đặt riêng từng PC.
+- Offline vẫn ghi được. Thay đổi chờ gửi nằm cùng file dữ liệu với note,
+  không chỉ giữ trong RAM. Lỗi mạng sẽ thử lại sau khoảng một phút.
+- Sửa cùng một mục trên hai máy: giữ một bản hiện tại và một Note có hậu
+  tố “bản giữ lại khi xung đột”. Không âm thầm bỏ nội dung chưa gửi.
+- Nếu máy khác xóa trong lúc bạn sửa offline, giữ chữ đang sửa thành Note
+  xung đột; mục gốc vẫn bị xóa để tránh tự xuất hiện lại.
+- Không dọn các bản ghi xóa trong database hoặc tự sửa revision/cursor.
+- Thông báo được đánh dấu theo từng máy. Hoàn thành từ máy khác sẽ cập
+  nhật khi có mạng; không hứa hủy thông báo tức thời trên một PC offline.
+- Ngắt kết nối chỉ tắt đồng bộ trên PC này, không xóa dữ liệu local/cloud.
+- Dữ liệu riêng tư theo tài khoản bằng quyền truy cập của Supabase;
+  chưa có mã hóa đầu-cuối. Thư mục data/import-backups là dữ liệu local.
+- Giới hạn app: XML một Note/Task tối đa 1 MB khi gửi; ảnh tối đa 25 MB/
+  file. Đây không phải hạn mức tổng dung lượng của gói Supabase.
+- Dùng Free trong hạn mức của dịch vụ; không cam kết miễn phí vô hạn.
+  Xem quota/billing trong dashboard trước khi nâng gói. Dự án Free ít hoạt
+  động có thể bị pause theo chính sách dịch vụ; vào dashboard Resume.
+  Dữ liệu offline vẫn dùng được khi dịch vụ tạm ngừng.
+
+E. NHẬP STICKY NOTES CŨ — CÓ FILE plum.sqlite
+-------------------------------------------
+1. Mở Sticky Notes cũ, chờ tải đủ note/ảnh nếu đang dùng tài khoản Microsoft.
+2. Đóng Sticky Notes. Trong NoteTasker vào Cài đặt > Nhập Sticky Notes.
+3. Bấm Chọn file. App gợi ý thư mục thường dùng:
+   %LOCALAPPDATA%\Packages\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe\LocalState
+   Chọn plum.sqlite. Không chọn plum.sqlite-wal hoặc plum.sqlite-shm.
+4. Chờ app tạo bản sao nhất quán bằng SQLite rồi hiện danh sách xem trước.
+   Nếu đang dùng bản sao thủ công, cần giữ file SQLite cùng WAL/SHM tương
+   ứng hoặc đóng Sticky Notes trước khi copy; không trộn file khác thời điểm.
+5. Chọn các note muốn nhập rồi bấm Nhập note đã chọn.
+6. Vào mục Note để đối chiếu nội dung và ảnh. Note nhập vào không tự tạo
+   lịch nhắc. Cần task thì bấm Chuyển thành Task hoặc sửa lịch.
+7. Nếu đã bật đồng bộ, các note vừa nhập cũng sẽ được gửi sang PC khác.
+
+App không sửa/xóa database Microsoft. Backup nguồn và bản dữ liệu
+NoteTasker trước khi nhập nằm tại data/import-backups/ theo từng lần.
+Nhập lại cùng ID không tạo thêm bản trùng hoặc tự ghi đè bản đã sửa trong
+NoteTasker. Nếu note đó đã bị xóa trong NoteTasker và có bản ghi đồng bộ,
+nhập lại cũng không tự khôi phục nó.
+Ảnh được lấy khi đường dẫn media có trong database và file nguồn còn đủ.
+Xem số “ảnh chưa tìm thấy”; không coi việc nhập đủ chữ là đã nhập đủ ảnh.
+Màu note, vị trí cửa sổ và định dạng chữ phức tạp không được bảo toàn đầy đủ.
+
+F. STICKY NOTES MỚI TRONG ONENOTE / NGUỒN KHÁC
+---------------------------------------------
+Bản này KHÔNG đọc trực tiếp cache OneNote hoặc file PST và KHÔNG đồng bộ
+hai chiều với Microsoft Sticky Notes.
+
+Nếu mở Sticky Notes cũ bằng cùng tài khoản Microsoft và thấy đủ những
+note cần lấy, chờ tải xong rồi dùng quy trình plum.sqlite ở phần E.
+Nếu không thấy đủ note, không lấy một file cache ngẫu nhiên để thay thế.
+
+Các cách nhập khác đang có:
+- CSV UTF-8: cột Subject/Title/Tiêu đề và Body/Text/Content/Nội dung.
+  Nếu có Id/NoteId thì giữ cột đó để chống nhập trùng tốt hơn.
+  Nội dung nhiều dòng hoặc có dấu phẩy phải được đặt trong dấu nháy kép;
+  dấu nháy kép bên trong viết thành hai dấu nháy kép.
+- TXT UTF-8: mỗi file là một note; tên file làm tiêu đề.
+- Hoặc copy chữ vào ô nhập NoteTasker với tiền tố note:, rồi Enter;
+  dán ảnh vào note bằng Ctrl+V khi cần.
+
+Nếu bạn có CSV xuất từ nguồn khác thì app đọc theo các cột trên; không
+có cam kết nút Export của Microsoft sẽ xuất thẳng đúng CSV này.
+Xuất Sticky Notes cùng dữ liệu Outlook.com có thể cho ra định dạng khác
+như PST. File đó chưa được importer này hỗ trợ trực tiếp.
+
+G. XỬ LÝ KHI CHƯA ĐỒNG BỘ/NHẬP ĐƯỢC
+-------------------------------------
+- Đăng nhập không được: kiểm tra email/password của Authentication > Users,
+  trạng thái xác nhận tài khoản, URL đúng dự án và publishable/anon key.
+- “Chưa có bảng/bucket”: chạy hết file SQL, chờ vài giây rồi Đồng bộ ngay.
+- “Cần đăng nhập lại hoặc kiểm tra quyền”: đăng nhập lại; nếu còn lỗi,
+  kiểm tra script SQL và các policy, không chuyển bucket thành public.
+- “Chưa kết nối”: kiểm tra mạng, VPN/firewall và dự án có bị pause không.
+  Chưa xóa/reset data vì các thay đổi offline vẫn ở trong đó.
+- Dữ liệu/ảnh vượt giới hạn: giảm nội dung hoặc ảnh của mục đang chờ;
+  kiểm tra data/app.log và quota. Không sửa số version bằng tay.
+- SQLite đang bận: đóng Sticky Notes và chọn lại plum.sqlite.
+- Không thấy bảng Note: có thể là cache OneNote mới hoặc sai định dạng;
+  dùng CSV/TXT hoặc quy trình E nếu có Sticky Notes cũ hiển thị đủ note.
+- Thiếu ảnh ở màn xem trước: giữ đủ thư mục media cạnh nguồn rồi chọn lại
+  trước khi nhập. Nếu đã nhập, dán bổ sung ảnh bằng Ctrl+V; nhập lại cùng
+  ID sẽ bỏ qua, không tự sửa note đã nhập. Giữ bản backup nguồn.
+- Chỉ copy thư mục data khi app đã thoát; sao lưu cả data/images.
+
+TÀI LIỆU THAM CHIẾU
+https://supabase.com/docs/guides/auth/passwords
+https://supabase.com/docs/guides/storage/security/access-control
+https://supabase.com/docs/guides/database/postgres/row-level-security
+https://supabase.com/docs/guides/platform/free-project-pausing
+https://support.microsoft.com/en-gb/windows/apps/stickynotes/export-your-sticky-notes
+Các nhãn dashboard/hạn mức có thể thay đổi; dùng thông tin hiển thị trong
+chính dự án của bạn. Lượt build này không truy cập được tài liệu trực tuyến
+để xác minh lại giao diện dashboard hoặc triển khai một dự án thật.
