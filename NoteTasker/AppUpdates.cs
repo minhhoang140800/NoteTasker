@@ -4,6 +4,8 @@ using System.Text;
 using System.Linq;
 using System.Reflection;
 using System.Diagnostics;
+using System.Net;
+using System.Net.Http;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
@@ -27,13 +29,54 @@ public class AppUpdates {
   if(!Version.TryParse(release.version,out version)||!System.Text.RegularExpressions.Regex.IsMatch(release.filename??"",@"\ANoteTasker-\d+\.\d+\.\d+\.exe\z")||!System.Text.RegularExpressions.Regex.IsMatch(release.sha256??"",@"\A[a-f0-9]{64}\z"))throw new InvalidDataException("Invalid release metadata");return release;
  }
  public static string Hash(byte[] bytes) { using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant(); }
+ public const string GitHubRepo="minhhoang140800/NoteTasker";
+ static readonly HttpClient http=CreateHttp();
+ static HttpClient CreateHttp() { ServicePointManager.SecurityProtocol|=SecurityProtocolType.Tls12; var c=new HttpClient { Timeout=TimeSpan.FromSeconds(30) }; c.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent","NoteTasker-Updater"); return c; }
+ static string NormalizeVersion(string tag) { string v=(tag??"").Trim().TrimStart('v','V'); string[] parts=v.Split('.'); if(parts.Length==3) v+=".0"; return v; }
  public async Task Check(bool download) {
   if(busy)return;busy=true;NextCheck=DateTime.UtcNow.AddHours(6);Set(DataText.T("Đang kiểm tra bản mới…","Checking for updates…"));
-  try { var release=VerifyManifest(await sync.ReadRelease("latest.json"));store.Data.Settings.UpdateCheckedAt=DateTime.UtcNow;store.Save();
-   if(new Version(release.version)<=new Version(Current)){Set(DataText.T("Đang dùng bản Windows mới nhất · ","Windows is up to date · ")+Current);return;}
-   Available=release;Set(DataText.T("Có bản ","Available: ")+release.version);
-   if(download){Set(DataText.T("Đang tải bản cập nhật…","Downloading update…"));byte[] bytes=await sync.ReadRelease(release.filename);if(Hash(bytes)!=release.sha256)throw new InvalidDataException("Update integrity failed");string root=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,".updates");Directory.CreateDirectory(root);string target=Path.Combine(root,release.filename);File.WriteAllBytes(target+".tmp",bytes);Version version;if(!Version.TryParse(FileVersionInfo.GetVersionInfo(target+".tmp").FileVersion,out version)||version!=new Version(release.version))throw new InvalidDataException("Version mismatch");if(File.Exists(target))File.Delete(target);File.Move(target+".tmp",target);PackagePath=target;Set(DataText.T("Đã tải ","Downloaded ")+release.version+DataText.T(" · sẵn sàng cài khi thoát app"," · ready to install on exit"));}
-  }catch(Exception ex){Set(ex is InvalidDataException?DataText.T("Bản cập nhật chưa qua xác thực; app hiện tại được giữ nguyên.","Update verification failed; current app is unchanged."):DataText.T("Chưa kiểm tra được cập nhật. Đăng nhập và kiểm tra kết nối.","Could not check updates. Sign in and check connectivity."));store.Log("update.check_failed type="+ex.GetType().Name);}
+  try {
+   string body=await http.GetStringAsync("https://api.github.com/repos/"+GitHubRepo+"/releases/latest");
+   var json=new JavaScriptSerializer();
+   var rel=json.Deserialize<System.Collections.Generic.Dictionary<string,object>>(body);
+   string verStr=NormalizeVersion(rel.ContainsKey("tag_name")?Convert.ToString(rel["tag_name"]):"");
+   Version latestVer; if(!Version.TryParse(verStr,out latestVer)) throw new InvalidDataException("Invalid release tag");
+   store.Data.Settings.UpdateCheckedAt=DateTime.UtcNow; store.Save();
+   if(latestVer<=new Version(Current)) { Set(DataText.T("Đang dùng bản Windows mới nhất · ","Windows is up to date · ")+Current); return; }
+   string exeUrl="",exeName="",shaUrl="";
+   var assets=rel.ContainsKey("assets")?rel["assets"] as object[]:null;
+   if(assets!=null) foreach(var item in assets) {
+    var a=item as System.Collections.Generic.Dictionary<string,object>; if(a==null) continue;
+    string name=a.ContainsKey("name")?Convert.ToString(a["name"]):"";
+    string url=a.ContainsKey("browser_download_url")?Convert.ToString(a["browser_download_url"]):"";
+    if(name.EndsWith(".exe",StringComparison.OrdinalIgnoreCase)&&exeUrl=="") { exeName=name; exeUrl=url; }
+    else if(name.EndsWith(".sha256",StringComparison.OrdinalIgnoreCase)&&shaUrl=="") shaUrl=url;
+   }
+   if(string.IsNullOrEmpty(exeUrl)) throw new InvalidDataException("No exe asset in release");
+   var release=new ReleaseInfo { version=verStr, filename=exeName, sha256="" };
+   Available=release; Set(DataText.T("Có bản ","Available: ")+release.version);
+   if(download) {
+    Set(DataText.T("Đang tải bản cập nhật…","Downloading update…"));
+    byte[] bytes=await http.GetByteArrayAsync(exeUrl);
+    string actualHash=Hash(bytes);
+    if(!string.IsNullOrEmpty(shaUrl)) {
+     string shaText=await http.GetStringAsync(shaUrl);
+     string expected="";
+     foreach(string line in shaText.Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries)) {
+      var parts=line.Trim().Split(new[]{' ','\t'},StringSplitOptions.RemoveEmptyEntries);
+      if(parts.Length>=2&&parts[1].Equals(exeName,StringComparison.OrdinalIgnoreCase)) { expected=parts[0].ToLowerInvariant(); break; }
+     }
+     if(!string.IsNullOrEmpty(expected)&&actualHash!=expected) throw new InvalidDataException("Update integrity failed");
+    }
+    release.sha256=actualHash;
+    string root=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,".updates"); Directory.CreateDirectory(root);
+    string target=Path.Combine(root,release.filename); File.WriteAllBytes(target+".tmp",bytes);
+    Version fileVer; if(!Version.TryParse(FileVersionInfo.GetVersionInfo(target+".tmp").FileVersion,out fileVer)||fileVer!=latestVer) throw new InvalidDataException("Version mismatch");
+    if(File.Exists(target)) File.Delete(target); File.Move(target+".tmp",target);
+    PackagePath=target;
+    Set(DataText.T("Đã tải ","Downloaded ")+release.version+DataText.T(" · sẵn sàng cài khi thoát app"," · ready to install on exit"));
+   }
+  }catch(Exception ex){Set(ex is InvalidDataException?DataText.T("Bản cập nhật chưa qua xác thực; app hiện tại được giữ nguyên.","Update verification failed; current app is unchanged."):DataText.T("Chưa kiểm tra được cập nhật. Kiểm tra kết nối mạng.","Could not check updates. Check your internet connection."));store.Log("update.check_failed type="+ex.GetType().Name);}
   finally {busy=false;if(Changed!=null)Changed();}
  }
  public bool StartInstall(bool restart) {
