@@ -44,7 +44,7 @@ public class AppUpdates {
    store.Data.Settings.UpdateCheckedAt=DateTime.UtcNow; store.Save();
    if(latestVer<=new Version(Current)) { Set(DataText.T("Đang dùng bản Windows mới nhất · ","Windows is up to date · ")+Current); return; }
    string exeUrl="",exeName="",shaUrl="";
-   var assets=rel.ContainsKey("assets")?rel["assets"] as object[]:null;
+   var assets=rel.ContainsKey("assets")?rel["assets"] as System.Collections.IEnumerable:null;
    if(assets!=null) foreach(var item in assets) {
     var a=item as System.Collections.Generic.Dictionary<string,object>; if(a==null) continue;
     string name=a.ContainsKey("name")?Convert.ToString(a["name"]):"";
