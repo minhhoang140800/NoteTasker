@@ -76,10 +76,7 @@ public class Composer:SoftPanel {
   bar=new Panel { Dock=DockStyle.Bottom,Height=28,Visible=false,BackColor=Theme.Entry };
   int bx=0;
   Action<string,Action> chip=(txt,act)=>{ var b=Theme.Button(txt,()=>{ act(); Input.Focus(); },false); b.Font=Theme.Small; b.BackColor=Theme.Surface; int w=TextRenderer.MeasureText(txt,Theme.Small).Width+16; b.SetBounds(bx,2,w,24); bx+=w+5; bar.Controls.Add(b); };
-  chip(DataText.T("Hôm nay","Today"),()=>InsertTag("hôm nay"));
-  chip(DataText.T("Ngày mai","Tomorrow"),()=>InsertTag("ngày mai"));
-  chip("+1h",()=>InsertTag(DateTime.Now.AddHours(1).ToString("HH:mm")));
-  chip("🖼",AddFile);
+  chip(DataText.T("+ Ảnh","+ Image"),AddFile);
   status=new Label { Text="",Visible=true,ForeColor=Theme.Blue,TextAlign=ContentAlignment.MiddleRight,AutoEllipsis=true,Left=bx+6,Top=2,Height=24,Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Top,Font=Theme.SmallBold };
   bar.Controls.Add(status); bar.Resize+=(s,e)=>{ status.Width=Math.Max(0,bar.ClientSize.Width-status.Left); };
   placeholder=new Label { Text=DataText.T("Thêm task…","Add task…"),Font=Theme.Normal,ForeColor=Theme.Muted,BackColor=Theme.Entry,AutoSize=false,Left=14,Top=11,Width=200,Height=24 }; placeholder.Click+=(s,e)=>Input.Focus(); Controls.Add(Input); Controls.Add(bar); Controls.Add(placeholder); placeholder.BringToFront(); Input.TextChanged+=(s,e)=>{ placeholder.Visible=Input.TextLength==0&&!Input.Focused; Count(); }; Input.Enter+=(s,e)=>{ placeholder.Visible=false; expanded=true; Count(); }; Input.Leave+=(s,e)=>{ placeholder.Visible=Input.TextLength==0; if(!ContainsFocus&&Input.TextLength==0&&pending.Count==0) { expanded=false; Count(); } }; Input.Resize+=(s,e)=>Count();

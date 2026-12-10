@@ -92,7 +92,7 @@ public class RichNoteForm:Form {
   placeholder=new Label { Text=DataText.T("Viết ghi chú…","Write a note…"),ForeColor=Theme.Muted,BackColor=Theme.Surface,AutoSize=false,Height=28,Left=0,Top=10,Width=300 }; placeholder.Click+=(s,e)=>{ placeholder.Visible=false; Editor.Focus(); }; content.Controls.Add(placeholder); placeholder.BringToFront();
   attachments=new AttachmentView(store) { Dock=DockStyle.Bottom }; attachments.RemoveImage=index=>{ if(!Flush()) return; string image=Note.Images[index]; Note.Images.RemoveAt(index); dirty=true; if(!Flush()) Note.Images.Insert(index,image); attachments.LoadNote(Note); };
   toolbar=new Panel { Height=36,Dock=DockStyle.Bottom }; int x=0;
-  AddTool(toolbar,"H",()=>Heading(1),ref x); AddTool(toolbar,"•",Bullet,ref x); AddTool(toolbar,"☑",Checklist,ref x); AddTool(toolbar,"🖼",PickImage,ref x);
+  AddTool(toolbar,"H",()=>Heading(1),ref x); AddTool(toolbar,"•",Bullet,ref x); AddTool(toolbar,"☑",Checklist,ref x); AddTool(toolbar,"Ảnh",PickImage,ref x);
   status=new Label { ForeColor=Theme.Muted,Font=Theme.Small,AutoSize=false,Text="",Left=x+8,Top=8,Width=145,Height=24 }; toolbar.Controls.Add(status);
   Controls.Add(content); Controls.Add(attachments); Controls.Add(toolbar); timestamp=new Label { Dock=DockStyle.Top,Height=26,Font=Theme.Small,ForeColor=Theme.Muted,Text=NotePresentation.Edited(Note).ToLocalTime().ToString("dd/MM/yyyy · HH:mm") }; Controls.Add(timestamp); Controls.Add(TitleInput);
   pinBar=new Panel { Dock=DockStyle.Top,Height=32 }; pinIcon=new PinButton { Dock=DockStyle.Right,Pinned=Note.Pinned,UseDoubleGestures=false }; pinIcon.Click+=(s,e)=>{ if(Flush()&&PinRequested!=null) { PinRequested(Note); pinIcon.Pinned=Note.Pinned; pinIcon.Invalidate(); } };
