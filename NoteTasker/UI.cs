@@ -65,26 +65,56 @@ public class InputBox:TextBox {
  }
 }
 public class Composer:SoftPanel {
- public InputBox Input;
+ public NoteRichText Input;
  Label status,placeholder;
  List<string> pending=new List<string>();
  Store store; public Action<Note> Saved; public Action Done; public bool TaskTab;
+ int contentHeight; bool highlighting;
+ [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h,int msg,IntPtr w,IntPtr l);
+ static readonly System.Text.RegularExpressions.Regex DateTokens=new System.Text.RegularExpressions.Regex(
+  @"(?<![\p{L}\d])(?:\d{1,2}/\d{1,2}(?:/\d{2,4})?|\d{1,2}(?:h\d{0,2}|:\d{2})|\d{1,2}\s*(?:am|pm)|t[2-7]|thứ\s*[2-7]|chủ\s*nhật|cn|hôm\s*nay|ngày\s*mai|ngày\s*kia|tuần\s*sau|tháng\s*sau|cuối\s*tuần|sáng\s*nay|trưa\s*nay|chiều\s*nay|tối\s*nay|today|tomorrow|rằm|mùng\s*\d{1,2}|âm\s*lịch|mỗi\s*(?:ngày|tuần|tháng|năm|t[2-7]|thứ\s*[2-7]|cn)|hàng\s*(?:ngày|tuần|tháng|năm)|daily|weekly|monthly|yearly)(?![\p{L}\d])",
+  System.Text.RegularExpressions.RegexOptions.IgnoreCase|System.Text.RegularExpressions.RegexOptions.Compiled);
  public Composer(Store st) {
-  store=st; BackColor=Theme.Entry; Height=46; Padding=new Padding(14,11,14,8);
-  Input=new InputBox { BorderStyle=BorderStyle.None,BackColor=Theme.Entry,Font=Theme.Normal,Dock=DockStyle.Fill,Multiline=true,AcceptsReturn=true,Hint="Thêm task…" };
+  store=st; BackColor=Theme.Entry; Height=44; Padding=new Padding(14,10,14,8);
+  Input=new NoteRichText { BorderStyle=BorderStyle.None,BackColor=Theme.Entry,Font=Theme.Normal,ForeColor=Theme.Ink,Dock=DockStyle.Fill,Multiline=true,ScrollBars=RichTextBoxScrollBars.None };
   Input.PasteImage=Paste; Input.KeyDown+=(s,e)=>TextGestures.Enter(Input,e,Submit);
-  status=new Label { Text="",Visible=false,ForeColor=Theme.Blue,Dock=DockStyle.Bottom,Height=20,Font=Theme.SmallBold };
-  placeholder=new Label { Text=DataText.T("Thêm task…","Add task…"),Font=Theme.Normal,ForeColor=Theme.Muted,BackColor=Theme.Entry,AutoSize=false,Left=14,Top=11,Width=200,Height=24 }; placeholder.Click+=(s,e)=>Input.Focus(); Controls.Add(Input); Controls.Add(status); Controls.Add(placeholder); placeholder.BringToFront(); Input.TextChanged+=(s,e)=>{ placeholder.Visible=Input.TextLength==0&&!Input.Focused; Count(); }; Input.Enter+=(s,e)=>{ placeholder.Visible=false; Count(); }; Input.Leave+=(s,e)=>{ placeholder.Visible=Input.TextLength==0; Count(); }; Input.Resize+=(s,e)=>Count();
+  Input.ContentsResized+=(s,e)=>{ contentHeight=e.NewRectangle.Height; Count(); };
+  status=new Label { Text="",Visible=false,ForeColor=Theme.Red,Dock=DockStyle.Bottom,Height=20,Font=Theme.Small };
+  placeholder=new Label { Text=DataText.T("Thêm task…","Add task…"),Font=Theme.Normal,ForeColor=Theme.Muted,BackColor=Theme.Entry,AutoSize=false,Left=14,Top=10,Width=200,Height=24 }; placeholder.Click+=(s,e)=>Input.Focus();
+  Controls.Add(Input); Controls.Add(status); Controls.Add(placeholder); placeholder.BringToFront();
+  Input.TextChanged+=(s,e)=>{ placeholder.Visible=Input.TextLength==0&&!Input.Focused; HighlightDates(); Count(); };
+  Input.Enter+=(s,e)=>{ placeholder.Visible=false; Count(); };
+  Input.Leave+=(s,e)=>{ placeholder.Visible=Input.TextLength==0; Count(); };
+  Input.Resize+=(s,e)=>Count();
+ }
+ void HighlightDates() {
+  if(highlighting||!Input.IsHandleCreated) return;
+  highlighting=true;
+  int selStart=Input.SelectionStart, selLen=Input.SelectionLength;
+  SendMessage(Input.Handle,0x000B,IntPtr.Zero,IntPtr.Zero);
+  try {
+   string text=Input.Text;
+   Input.SelectAll(); Input.SelectionFont=Theme.Normal; Input.SelectionColor=Theme.Ink;
+   foreach(System.Text.RegularExpressions.Match m in DateTokens.Matches(text)) {
+    Input.Select(m.Index,m.Length); Input.SelectionFont=Theme.Bold; Input.SelectionColor=Theme.Blue;
+   }
+   Input.Select(Math.Min(selStart,text.Length),Math.Min(selLen,Math.Max(0,text.Length-selStart)));
+   if(selLen==0) { Input.SelectionFont=Theme.Normal; Input.SelectionColor=Theme.Ink; }
+  } finally {
+   SendMessage(Input.Handle,0x000B,(IntPtr)1,IntPtr.Zero);
+   Input.Invalidate();
+   highlighting=false;
+  }
  }
  public void SetDate(DateTime d) { string date=d.ToString("dd/MM/yyyy"); string text=System.Text.RegularExpressions.Regex.Replace(Input.Text,@"\s*\d{1,2}/\d{1,2}/\d{4}\s*$","").TrimEnd(); Input.Text=text+" "+date; Input.SelectionStart=text.Length; Input.Focus(); }
  public void FocusInput() { Input.Focus(); }
  // 3.0: live preview of what Enter will create, so date recognition is never a surprise.
  public string PreviewText() {
   string raw=Input.Text; if(string.IsNullOrWhiteSpace(raw)) return "";
-  try { var n=TextRules.Create(raw,store.Data.Settings,DateTime.Now,TaskTab); if(n.IsNote) return DataText.T("Note","Note"); string text=UiDate.Exact(n.Due,DateTime.Today); if(n.Repeat!="none") text+=" · "+Schedule.Label(n); return text; }
-  catch(Exception ex) { if(ex is FormatException) return ex.Message; return ""; }
+  try { var n=TextRules.Create(raw,store.Data.Settings,DateTime.Now,TaskTab); if(n.IsNote) return DataText.T("→ Note","→ Note"); string text="→ Task · "+UiDate.Exact(n.Due,DateTime.Today); if(n.Repeat!="none") text+=" · "+Schedule.Label(n); return text; }
+  catch(Exception ex) { if(ex is FormatException) return "→ "+ex.Message; return ""; }
  }
- void Count() { string preview=PreviewText(); status.Visible=pending.Count>0||preview.Length>0; status.ForeColor=preview.Contains("hợp lệ")||preview.Contains("Invalid")?Theme.Red:Theme.Blue; status.Text=(preview+(pending.Count>0?(preview.Length>0?" · ":"")+pending.Count+L.T(" ảnh"):"")).Trim(); int lines=Input.IsHandleCreated?Input.GetLineFromCharIndex(Input.TextLength)+1:Input.Lines.Length; int height=Math.Min(260,46+Math.Max(0,lines-1)*Input.Font.Height+(status.Visible?20:0)); if(Height!=height) Height=height; }
+ void Count() { string preview=PreviewText(); if(!preview.StartsWith("→ ")||preview.StartsWith("→ Task")||preview.StartsWith("→ Note")) preview=""; status.Visible=pending.Count>0||preview.Length>0; status.ForeColor=preview.Length>0?Theme.Red:Theme.Muted; status.Text=(preview+(pending.Count>0?(preview.Length>0?" · ":"")+pending.Count+L.T(" ảnh"):"")).Trim(); int bodyH=Math.Max(Input.Font.Height+6,contentHeight>0?contentHeight+4:Input.Font.Height+6); int height=Math.Min(260,Padding.Vertical+bodyH+(status.Visible?20:0)); height=Math.Max(44,height); if(Height!=height) Height=height; }
  public void Paste() { try { using(Image image=Clipboard.GetImage()) { if(image!=null) Attach(image); } } catch { store.Log("image.paste_failed"); MessageBox.Show(L.T("Không đọc được ảnh trong clipboard."),"NoteTasker"); } }
  public void Attach(Image im) {
   string name=Guid.NewGuid().ToString("N")+".png"; im.Save(store.ImagePath(name),ImageFormat.Png); pending.Add(name); Count(); store.Log("image.attached");
