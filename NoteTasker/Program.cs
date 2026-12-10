@@ -11,8 +11,8 @@ using System.Reflection;
 [assembly:AssemblyTitle("NoteTasker")]
 [assembly:AssemblyProduct("NoteTasker")]
 [assembly:AssemblyDescription("Ghi nhanh, l?ch âm duong và nh?c vi?c trên Windows")]
-[assembly:AssemblyVersion("3.1.5.0")]
-[assembly:AssemblyFileVersion("3.1.5.0")]
+[assembly:AssemblyVersion("3.1.6.0")]
+[assembly:AssemblyFileVersion("3.1.6.0")]
 
 namespace NoteTasker {
 static class Program {
