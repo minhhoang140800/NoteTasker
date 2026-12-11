@@ -70,3 +70,4 @@ dialog{max-height:calc(var(--visible-height,100dvh) - 24px);overflow:auto}
 .compact-task-composer .composer-expand{display:none;margin-top:6px}
 .compact-task-composer:focus-within .composer-expand{display:block}
 .menu-options button.active{background:var(--selected);color:var(--accent);font-weight:600}
+.item .preview::first-line{font-size:15px;font-weight:700}
